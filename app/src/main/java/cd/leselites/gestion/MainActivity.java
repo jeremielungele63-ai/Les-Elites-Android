@@ -11,7 +11,7 @@ import android.graphics.Typeface;
 
 public class MainActivity extends Activity {
 
-    private static final String SERVER_URL = "";
+    private static final String SERVER_URL = "https://leselites-gestion.alwaysdata.net";
     private WebView webView;
 
     @Override
