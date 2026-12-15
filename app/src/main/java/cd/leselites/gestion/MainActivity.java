@@ -13,6 +13,10 @@ import android.widget.ProgressBar;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
+import android.print.PrintManager;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
 
 public class MainActivity extends Activity {
 
@@ -48,7 +52,6 @@ public class MainActivity extends Activity {
         title.setTextColor(Color.rgb(20, 55, 100));
         title.setGravity(Gravity.CENTER);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
-
         splash.addView(title);
 
         TextView subtitle = new TextView(this);
@@ -73,11 +76,38 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
 
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void print() {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        PrintManager printManager =
+                            (PrintManager) getSystemService(PRINT_SERVICE);
+
+                        PrintDocumentAdapter adapter =
+                            webView.createPrintDocumentAdapter("Recu-Les-Elites");
+
+                        printManager.print(
+                            "Reçu LES ÉLITES",
+                            adapter,
+                            new PrintAttributes.Builder().build()
+                        );
+                    }
+                });
+            }
+        }, "AndroidPrint");
+
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
                 splash.setVisibility(View.GONE);
                 webView.setVisibility(View.VISIBLE);
+
+                view.evaluateJavascript(
+                    "(function(){window.print=function(){AndroidPrint.print();};})();",
+                    null
+                );
             }
         });
 
