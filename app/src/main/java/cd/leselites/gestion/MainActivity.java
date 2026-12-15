@@ -2,41 +2,88 @@ package cd.leselites.gestion;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.graphics.Color;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.ProgressBar;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
-import android.widget.TextView;
-import android.view.Gravity;
-import android.graphics.Typeface;
 
 public class MainActivity extends Activity {
 
-    private static final String SERVER_URL = "https://leselites-gestion.alwaysdata.net";
+    private static final String SERVER_URL =
+        "https://leselites-gestion.alwaysdata.net";
+
     private WebView webView;
+    private FrameLayout root;
+    private LinearLayout splash;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (SERVER_URL.isEmpty()) {
-            TextView message = new TextView(this);
-            message.setText("LES ÉLITES\n\nGESTION SCOLAIRE\n\nServeur en cours de préparation.");
-            message.setTextSize(20);
-            message.setTypeface(null, Typeface.BOLD);
-            message.setGravity(Gravity.CENTER);
-            message.setPadding(30, 30, 30, 30);
-            setContentView(message);
-            return;
-        }
+        root = new FrameLayout(this);
+
+        splash = new LinearLayout(this);
+        splash.setOrientation(LinearLayout.VERTICAL);
+        splash.setGravity(Gravity.CENTER);
+        splash.setBackgroundColor(Color.WHITE);
+
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.mipmap.ic_launcher);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+        LinearLayout.LayoutParams logoParams =
+            new LinearLayout.LayoutParams(220, 220);
+        splash.addView(logo, logoParams);
+
+        TextView title = new TextView(this);
+        title.setText("LES ÉLITES");
+        title.setTextSize(26);
+        title.setTextColor(Color.rgb(20, 55, 100));
+        title.setGravity(Gravity.CENTER);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+
+        splash.addView(title);
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("GESTION SCOLAIRE");
+        subtitle.setTextSize(15);
+        subtitle.setTextColor(Color.DKGRAY);
+        subtitle.setGravity(Gravity.CENTER);
+        splash.addView(subtitle);
+
+        ProgressBar progress = new ProgressBar(this);
+        LinearLayout.LayoutParams progressParams =
+            new LinearLayout.LayoutParams(60, 60);
+        progressParams.topMargin = 35;
+        splash.addView(progress, progressParams);
+
+        root.addView(splash);
 
         webView = new WebView(this);
-        setContentView(webView);
+        webView.setVisibility(View.INVISIBLE);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                splash.setVisibility(View.GONE);
+                webView.setVisibility(View.VISIBLE);
+            }
+        });
+
+        root.addView(webView);
+        setContentView(root);
+
         webView.loadUrl(SERVER_URL);
     }
 
