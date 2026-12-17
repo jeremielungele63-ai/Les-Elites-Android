@@ -193,7 +193,7 @@ public class MainActivity extends Activity {
 
 
         // Gestion des téléchargements PDF et autres documents
-        webView.setDownloadListener((url, userAgent, contentDisposition, mimeType) -> {
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
             try {
                 Uri uri = Uri.parse(url);
                 String fileName = URLUtil.guessFileName(
